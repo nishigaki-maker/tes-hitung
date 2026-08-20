@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2563eb">
+<title>Tes Hitung Cepat</title>
+<style>
+:root{
+  --bg:#f1f5f9;
+  --card:#ffffff;
+  --ink:#0f172a;
+  --sub:#64748b;
+  --line:#e2e8f0;
+  --primary:#2563eb;
+  --accent:#0d9488;
+  --danger:#dc2626;
+  --radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+  background:var(--bg);color:var(--ink);
+  font-size:16px;line-height:1.6;
+  overscroll-behavior:none;
+  -webkit-text-size-adjust:100%;
+}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input{font-family:inherit;font-size:16px;}
+
+.screen{display:none;}
+.screen.active{display:block;}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 40px;}
+
+h1{font-size:20px;margin:0 0 2px;letter-spacing:.01em;}
+.tagline{color:var(--sub);font-size:13px;margin:0 0 18px;}
+h2{font-size:16px;margin:22px 0 8px;display:flex;align-items:center;gap:6px;}
+h2::before{content:"";width:4px;height:16px;background:var(--primary);border-radius:2px;}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px;}
+
+.btn{
+  display:block;width:100%;padding:16px;border-radius:var(--radius);
+  background:var(--primary);color:#fff;font-weight:700;font-size:17px;text-align:center;
+  transition:transform .06s;
+}
+.btn:active{transform:scale(.985);}
+.btn.sub{background:#fff;color:var(--primary);border:2px solid var(--primary);}
+.btn.ghost{background:#fff;color:var(--sub);border:1px solid var(--line);font-weight:600;font-size:15px;padding:13px;}
+.btn.small{padding:11px;font-size:14px;}
+.btn.danger{background:#fff;color:var(--danger);border:1px solid #fecaca;}
+.btn+.btn{margin-top:10px;}
+.btn[disabled]{opacity:.45;pointer-events:none;}
+.btn .note{display:block;font-weight:500;font-size:12px;opacity:.85;margin-top:2px;}
+
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px;}
+.field .hint{font-size:12px;color:var(--sub);margin-top:4px;line-height:1.5;}
+.field input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;}
+.field input:focus{outline:2px solid var(--primary);outline-offset:-1px;border-color:var(--primary);}
+/* 「EDU」を固定表示し、数字だけ入力させる欄 */
+.prefixed{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;}
+.prefixed:focus-within{outline:2px solid var(--primary);outline-offset:-1px;border-color:var(--primary);}
+.prefixed .tag{
+  display:flex;align-items:center;padding:0 14px;background:#eef2f7;color:var(--sub);
+  font-weight:800;letter-spacing:.08em;border-right:1px solid var(--line);
+}
+.prefixed input{border:none;border-radius:0;flex:1;min-width:0;font-weight:700;letter-spacing:.04em;}
+.prefixed input:focus{outline:none;}
+
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;}
+.badge.ok{background:#dcfce7;color:#166534;}
+.badge.ng{background:#fee2e2;color:#991b1b;}
+
+.who{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;}
+.who b{font-size:15px;}
+.who .link{color:var(--primary);font-weight:700;font-size:13px;white-space:nowrap;}
+
+.notice{font-size:13px;padding:11px 12px;border-radius:10px;margin-bottom:12px;line-height:1.55;}
+.notice.warn{background:#fffbeb;border:1px solid #fde68a;color:#78350f;}
+.notice.info{background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;}
+.notice.err{background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d;}
+.notice.good{background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;}
+
+/* ===== Layar tes ===== */
+#screen-test{position:fixed;inset:0;background:#fff;display:none;flex-direction:column;}
+#screen-test.active{display:flex;}
+.t-head{padding:10px 14px 0;flex:0 0 auto;}
+.t-row{display:flex;align-items:center;justify-content:space-between;}
+.t-time{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;}
+.t-time.low{color:var(--danger);}
+.t-set{font-size:12px;color:var(--sub);font-weight:700;}
+.t-abort{font-size:12px;color:var(--sub);border:1px solid var(--line);padding:5px 10px;border-radius:99px;}
+.t-bar{height:5px;background:var(--line);border-radius:99px;margin-top:8px;overflow:hidden;}
+.t-bar i{display:block;height:100%;background:var(--primary);width:0%;border-radius:99px;}
+.t-bar.minute i{background:var(--accent);}
+
+.t-main{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:0;}
+.q{
+  display:flex;align-items:baseline;gap:.42em;
+  font-size:clamp(44px,17vw,86px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1;
+}
+.q-hint{font-size:12px;color:var(--sub);letter-spacing:.02em;}
+.echo{height:38px;font-size:30px;font-weight:800;color:var(--primary);opacity:0;transition:opacity .08s;}
+.echo.on{opacity:1;}
+.counter{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums;}
+
+/* キーの間隔は広めに。隣を押してしまうより、押しそこねて押し直すほうが安全 */
+.pad{
+  flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);
+  gap:clamp(9px,2.2vh,18px);
+  padding:10px clamp(12px,4vw,20px) calc(12px + env(safe-area-inset-bottom));
+}
+.key{
+  height:clamp(54px,10.8vh,78px);border-radius:14px;background:#f1f5f9;border:1px solid #dbe3ec;
+  font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);
+  display:flex;align-items:center;justify-content:center;touch-action:manipulation;user-select:none;
+}
+.key:active{background:var(--primary);color:#fff;border-color:var(--primary);}
+.key.zero{grid-column:2;}
+
+/* ===== Hasil ===== */
+.hero{text-align:center;padding:6px 0 14px;}
+.hero .n{font-size:56px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;}
+.hero .l{font-size:13px;color:var(--sub);}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.stat{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;}
+.stat .l{font-size:11px;color:var(--sub);}
+.stat .v{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25;}
+.stat .v small{font-size:12px;font-weight:600;color:var(--sub);}
+
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;}
+th{color:var(--sub);font-weight:700;font-size:11px;}
+td:first-child,th:first-child{text-align:left;}
+.scroll{max-height:260px;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.miss td .bad{color:var(--danger);font-weight:700;}
+.miss td .good{color:var(--accent);font-weight:700;}
+.pair{letter-spacing:.18em;font-weight:700;}
+
+svg.chart{width:100%;height:auto;display:block;}
+.empty{color:var(--sub);font-size:13px;text-align:center;padding:16px 0;}
+.foot{text-align:center;font-size:11px;color:var(--sub);margin-top:22px;line-height:1.7;}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0;border-bottom:1px dashed var(--line);}
+.kv:last-child{border-bottom:none;}
+.kv b{font-variant-numeric:tabular-nums;white-space:nowrap;}
+
+#screen-count{position:fixed;inset:0;background:var(--primary);color:#fff;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;}
+#screen-count.active{display:flex;}
+#countNum{font-size:96px;font-weight:800;line-height:1;}
+#countLabel{font-size:15px;opacity:.9;font-weight:700;}
+</style>
+</head>
+<body>
+
+<!-- ============ BERANDA ============ -->
+<div id="screen-home" class="screen active"><div class="wrap">
+  <h1>Tes Hitung Cepat</h1>
+  <p class="tagline">Jumlahkan 2 angka — jawab <b>digit terakhirnya saja</b></p>
+
+  <div class="card">
+    <div class="who">
+      <div>
+        <div id="whoName"><b>Belum diatur</b></div>
+        <div style="font-size:12px;color:var(--sub)" id="whoSub">Silakan daftarkan nama Anda</div>
+      </div>
+      <button class="link" data-go="settings">Pengaturan</button>
+    </div>
+  </div>
+
+  <div id="homeNotice"></div>
+
+  <button class="btn sub" id="btnPractice">Latihan<span class="note">1 menit · tidak disimpan</span></button>
+  <button class="btn" id="btnReal">Tes Resmi<span class="note">10 menit · hasil dikirim ke pengajar</span></button>
+
+  <h2>Aturan</h2>
+  <div class="card" style="font-size:14px;line-height:1.8">
+    Jumlahkan dua angka yang muncul, lalu ketuk <b>digit terakhir</b> dari hasilnya.
+    <div style="margin-top:8px;font-size:15px;color:var(--sub)">
+      <div><span class="pair" style="color:var(--ink)">8 7</span> &nbsp;→&nbsp; 15 &nbsp;→&nbsp; <b style="color:var(--primary)">5</b></div>
+      <div><span class="pair" style="color:var(--ink)">9 1</span> &nbsp;→&nbsp; 10 &nbsp;→&nbsp; <b style="color:var(--primary)">0</b></div>
+      <div><span class="pair" style="color:var(--ink)">4 3</span> &nbsp;→&nbsp; &nbsp;7 &nbsp;→&nbsp; <b style="color:var(--primary)">7</b></div>
+    </div>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--sub)">
+      · Begitu diketuk, soal langsung berganti (tidak ada tombol konfirmasi)<br>
+      · Tidak bisa mengulang atau kembali, sama seperti tes sungguhan<br>
+      · Benar atau salah tidak ditampilkan sampai tes selesai
+    </div>
+  </div>
+
+  <h2>Riwayat Hasil<span id="histCount" style="font-size:12px;color:var(--sub);font-weight:500"></span></h2>
+  <div class="card" id="histBox"></div>
+
+  <p class="foot">
+    Tambahkan ke Layar Utama agar bisa dipakai seperti aplikasi.<br>
+    Hasil disimpan di dalam browser perangkat ini.
+  </p>
+</div></div>
+
+<!-- ============ PENGATURAN ============ -->
+<div id="screen-settings" class="screen"><div class="wrap">
+  <h1>Pengaturan</h1>
+  <p class="tagline">Nama dipakai pada hasil Tes Resmi</p>
+
+  <div class="card">
+    <div class="field">
+      <label for="inClass">Kelas</label>
+      <div class="prefixed">
+        <span class="tag">EDU</span>
+        <input id="inClass" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="12">
+      </div>
+      <div class="hint">Ketik angkanya saja. Contoh: ketik <b>12</b> untuk kelas <b>EDU12</b>.</div>
+    </div>
+    <div class="field">
+      <label for="inName">Nama panggilan</label>
+      <input id="inName" type="text" autocomplete="off" maxlength="20" placeholder="BUDI">
+      <div class="hint">Huruf alfabet saja (A–Z). Otomatis menjadi huruf besar.</div>
+    </div>
+  </div>
+
+  <h2>Untuk Pengajar</h2>
+  <div class="card">
+    <div class="field">
+      <label for="inUrl">URL tujuan kirim (Google Apps Script)</label>
+      <input id="inUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec">
+      <div class="hint">Boleh dikosongkan. Hasil tetap tersimpan di perangkat, dan bisa dikirim nanti lewat tombol “Kirim yang belum terkirim”.</div>
+    </div>
+    <button class="btn ghost small" id="btnTestSend">Tes koneksi (kirim 1 baris percobaan)</button>
+    <div id="testSendMsg" style="margin-top:10px"></div>
+  </div>
+
+  <button class="btn" id="btnSaveSettings">Simpan</button>
+  <button class="btn ghost" data-go="home">Kembali</button>
+
+  <h2 style="margin-top:28px">Data</h2>
+  <div class="card">
+    <button class="btn ghost small" id="btnExport">Ekspor hasil ke CSV</button>
+    <div style="height:8px"></div>
+    <button class="btn danger small" id="btnClear">Hapus semua hasil di perangkat ini</button>
+  </div>
+</div></div>
+
+<!-- ============ HITUNG MUNDUR ============ -->
+<div id="screen-count">
+  <div id="countLabel">Bersiap</div>
+  <div id="countNum">3</div>
+</div>
+
+<!-- ============ TES ============ -->
+<div id="screen-test">
+  <div class="t-head">
+    <div class="t-row">
+      <div class="t-time" id="tTime">10:00</div>
+      <div style="text-align:center;flex:1">
+        <div class="t-set" id="tSet">Menit 1 / 10</div>
+      </div>
+      <button class="t-abort" id="tAbort">Batal</button>
+    </div>
+    <div class="t-bar"><i id="tBarAll"></i></div>
+    <div class="t-bar minute" style="margin-top:4px"><i id="tBarMin"></i></div>
+  </div>
+
+  <div class="t-main">
+    <div class="q" id="tQ"><span>8</span><span>7</span></div>
+    <div class="q-hint">digit terakhir</div>
+    <div class="echo" id="tEcho">5</div>
+    <div class="counter" id="tCount">0 soal</div>
+  </div>
+
+  <div class="pad" id="tPad">
+    <button class="key" data-k="1">1</button>
+    <button class="key" data-k="2">2</button>
+    <button class="key" data-k="3">3</button>
+    <button class="key" data-k="4">4</button>
+    <button class="key" data-k="5">5</button>
+    <button class="key" data-k="6">6</button>
+    <button class="key" data-k="7">7</button>
+    <button class="key" data-k="8">8</button>
+    <button class="key" data-k="9">9</button>
+    <button class="key zero" data-k="0">0</button>
+  </div>
+</div>
+
+<!-- ============ HASIL ============ -->
+<div id="screen-result" class="screen"><div class="wrap">
+  <h1 id="rTitle">Hasil</h1>
+  <p class="tagline" id="rWhen"></p>
+
+  <div class="card">
+    <div class="hero">
+      <div class="n" id="rTotal">0</div>
+      <div class="l">Total dijawab</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="l">Benar</div><div class="v" id="rCorrect">0</div></div>
+      <div class="stat"><div class="l">Akurasi</div><div class="v" id="rAcc">0<small>%</small></div></div>
+      <div class="stat"><div class="l">Rata-rata waktu</div><div class="v" id="rRt">0<small>dtk</small></div></div>
+      <div class="stat"><div class="l">Salah</div><div class="v" id="rMiss">0</div></div>
+    </div>
+  </div>
+
+  <div id="rSendBox"></div>
+
+  <div id="rRealOnly">
+    <h2>Kurva Kerja (jawaban per menit)</h2>
+    <div class="card">
+      <div id="rCurve"></div>
+      <div style="margin-top:10px" id="rKeepBlock">
+        <div class="kv"><span>Rata-rata paruh awal (menit 1–5)</span><b id="rFirst">-</b></div>
+        <div class="kv"><span>Rata-rata paruh akhir (menit 6–10)</span><b id="rSecond">-</b></div>
+        <div class="kv"><span>Daya tahan (akhir ÷ awal)</span><b id="rKeep">-</b></div>
+      </div>
+      <div id="rCurveComment" style="margin-top:10px"></div>
+    </div>
+
+    <h2>Rincian</h2>
+    <div class="card">
+      <div class="kv"><span>Akurasi soal bersimpanan (hasil 10 ke atas)</span><b id="rCarry">-</b></div>
+      <div class="kv"><span>Akurasi soal tanpa simpanan (hasil di bawah 10)</span><b id="rNoCarry">-</b></div>
+      <div class="kv"><span>Menit tercepat</span><b id="rBestMin">-</b></div>
+      <div class="kv"><span>Menit paling lambat</span><b id="rWorstMin">-</b></div>
+      <div class="kv"><span>Keluar dari layar saat tes</span><b id="rBlur">-</b></div>
+    </div>
+  </div>
+
+  <h2>Soal yang salah<span id="rMissCount" style="font-size:12px;color:var(--sub);font-weight:500"></span></h2>
+  <div class="card"><div class="scroll" id="rMissBox"></div></div>
+
+  <div id="rTrendWrap">
+    <h2>Perkembangan</h2>
+    <div class="card" id="rTrend"></div>
+  </div>
+
+  <div style="height:8px"></div>
+  <button class="btn" data-go="home">Kembali ke Beranda</button>
+</div></div>
+
+<script>
+"use strict";
+
+/* ================= Konstanta ================= */
+var K_SET   = "kraepelin_settings_v1";
+var K_HIST  = "kraepelin_history_v1";
+var K_QUEUE = "kraepelin_queue_v1";
+
+var DUR_REAL     = 10 * 60 * 1000;   // Tes Resmi 10 menit
+var DUR_PRACTICE = 1 * 60 * 1000;    // Latihan 1 menit
+var MINUTE       = 60 * 1000;
+
+/* ================= Bantuan ================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+}); }
+function pad2(n){ return (n<10?"0":"") + n; }
+/* angka desimal gaya Indonesia: 0,48 */
+function dec(n, d){ return Number(n).toFixed(d === undefined ? 1 : d).replace(".", ","); }
+function fmtClock(ms){
+  if(ms < 0) ms = 0;
+  var s = Math.ceil(ms/1000);
+  return pad2(Math.floor(s/60)) + ":" + pad2(s%60);
+}
+function fmtDate(d){
+  return d.getFullYear() + "/" + pad2(d.getMonth()+1) + "/" + pad2(d.getDate()) +
+         " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+}
+function uid(){
+  if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return "id-" + Date.now() + "-" + Math.random().toString(16).slice(2,10);
+}
+function load(key, fallback){
+  try{
+    var raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  }catch(e){ return fallback; }
+}
+function save(key, val){
+  try{ localStorage.setItem(key, JSON.stringify(val)); return true; }
+  catch(e){ return false; }
+}
+
+/* ================= Navigasi layar ================= */
+var SCREENS = ["home","settings","result"];
+function show(name){
+  SCREENS.forEach(function(s){ $("screen-"+s).classList.toggle("active", s===name); });
+  $("screen-test").classList.remove("active");
+  $("screen-count").classList.remove("active");
+  window.scrollTo(0,0);
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest("[data-go]");
+  if(!b) return;
+  var to = b.getAttribute("data-go");
+  if(to === "home") renderHome();
+  if(to === "settings") fillSettings();
+  show(to);
+});
+
+/* ================= Pengaturan ================= */
+function getSettings(){
+  var s = load(K_SET, {});
+  return { cls: s.cls || "", name: s.name || "", url: s.url || "" };
+}
+/* 保存されているクラス名（EDU12）から数字だけを取り出す */
+function classDigits(cls){
+  return String(cls || "").replace(/^EDU/i, "").replace(/[^0-9]/g, "").slice(0, 3);
+}
+function fillSettings(){
+  var s = getSettings();
+  $("inClass").value = classDigits(s.cls);
+  $("inName").value  = s.name;
+  $("inUrl").value   = s.url;
+  $("testSendMsg").innerHTML = "";
+}
+
+/* 入力できる文字を絞る。クラスは数字だけ、名前はアルファベットと空白だけ */
+$("inClass").addEventListener("input", function(){
+  var v = this.value.replace(/[^0-9]/g, "").slice(0, 3);
+  if(v !== this.value) this.value = v;
+});
+$("inName").addEventListener("input", function(){
+  var p = this.selectionStart;
+  var v = this.value.replace(/[^A-Za-z ]/g, "").toUpperCase().slice(0, 20);
+  if(v !== this.value){ this.value = v; try{ this.setSelectionRange(p, p); }catch(e){} }
+});
+$("btnSaveSettings").addEventListener("click", function(){
+  var url = $("inUrl").value.trim();
+  if(url && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(url)){
+    if(!confirm("Format URL sepertinya berbeda dari URL publik Google Apps Script (berakhiran .../exec).\nTetap simpan?")) return;
+  }
+  var num  = $("inClass").value.replace(/[^0-9]/g, "");
+  var name = $("inName").value.replace(/[^A-Za-z ]/g, "").toUpperCase().replace(/\s+/g, " ").trim();
+  if(!num){  alert("Isi angka kelas terlebih dahulu."); $("inClass").focus(); return; }
+  if(!name){ alert("Isi nama terlebih dahulu.");        $("inName").focus();  return; }
+
+  save(K_SET, { cls: "EDU" + num, name: name, url: url });
+  renderHome();
+  show("home");
+});
+
+/* =========================================================
+   設定リンク（QRコード配布用）
+   ?gas=<送信先URL>&kelas=<数字> が付いていたら、その設定を保存して
+   アドレス欄からは消す。ホーム画面に追加しても設定が残らないようにするため。
+   ========================================================= */
+var setupMsg = null;
+
+function applySetupLink(){
+  var q = location.search;
+  if(q && q.length > 1){
+    var params = {};
+    q.slice(1).split("&").forEach(function(kv){
+      var i = kv.indexOf("=");
+      if(i < 0) return;
+      try{
+        params[decodeURIComponent(kv.slice(0, i))] =
+          decodeURIComponent(kv.slice(i + 1).replace(/\+/g, " "));
+      }catch(e){}
+    });
+
+    var s = load(K_SET, {});
+    var got = [];
+
+    if(params.gas && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(params.gas)){
+      s.url = params.gas;
+      got.push("tujuan kirim");
+    }
+    if(params.kelas){
+      var n = String(params.kelas).replace(/[^0-9]/g, "").slice(0, 3);
+      if(n){ s.cls = "EDU" + n; got.push("kelas EDU" + n); }
+    }
+
+    if(got.length){
+      save(K_SET, s);
+      setupMsg = "Pengaturan dari pengajar sudah diterapkan (" + got.join(", ") + ").";
+    }
+  }
+  // アドレス欄から設定を消す
+  try{ history.replaceState(null, "", location.pathname + location.hash); }catch(e){}
+}
+
+/* ================= Pembuatan soal ================= */
+/* 1–9 dan 1–9. Jawaban = digit terakhir dari jumlahnya.
+   - proporsi soal bersimpanan / tanpa simpanan dijaga seimbang
+   - hindari soal yang sama berturut-turut dan jawaban berpola (1,2,3...) */
+var carryStat = { carry:0, total:0 };
+function makeQuestion(prev, prev2){
+  for(var i=0; i<300; i++){
+    var a = 1 + Math.floor(Math.random()*9);
+    var b = 1 + Math.floor(Math.random()*9);
+    var sum = a + b;
+    var carry = sum >= 10;
+    var ans = sum % 10;
+
+    if(carryStat.total >= 4){
+      var want = (carryStat.carry / carryStat.total) > 0.5 ? false : true;
+      if(carry !== want && Math.random() < 0.75) continue;
+    }
+    if(prev && ((prev.a===a && prev.b===b) || (prev.a===b && prev.b===a))) continue;
+    if(prev && prev.ans === ans && Math.random() < 0.7) continue;
+    if(prev && prev2){
+      var d1 = (prev.ans - prev2.ans + 10) % 10;
+      var d2 = (ans - prev.ans + 10) % 10;
+      if(d1 === d2) continue;
+    }
+    return { a:a, b:b, sum:sum, carry:carry, ans:ans };
+  }
+  var x = 1 + Math.floor(Math.random()*9), y = 1 + Math.floor(Math.random()*9);
+  return { a:x, b:y, sum:x+y, carry:(x+y)>=10, ans:(x+y)%10 };
+}
+
+/* ================= Jalannya tes ================= */
+var T = null;
+
+function startTest(mode){
+  var dur = (mode === "real") ? DUR_REAL : DUR_PRACTICE;
+  carryStat = { carry:0, total:0 };
+  T = {
+    mode: mode,
+    dur: dur,
+    minutes: Math.round(dur / MINUTE),
+    startedAt: 0, t0: 0, qShownAt: 0,
+    cur: null, prev: null, prev2: null,
+    log: [], perMin: [], perMinCorrect: [], blur: 0,
+    curMin: -1, raf: 0, running: false
+  };
+  for(var i=0;i<T.minutes;i++){ T.perMin.push(0); T.perMinCorrect.push(0); }
+
+  countdown(function(){
+    show(null);
+    $("screen-test").classList.add("active");
+    T.startedAt = Date.now();
+    T.t0 = performance.now();
+    T.running = true;
+    T.curMin = 0;
+    $("tSet").textContent = (T.minutes === 1) ? "Latihan" : "Menit 1 / " + T.minutes;
+    $("tCount").textContent = "0 soal";
+    nextQuestion();
+    tick();
+    window.addEventListener("beforeunload", guard);
+    document.addEventListener("visibilitychange", onBlur);
+  });
+}
+
+function guard(e){ e.preventDefault(); e.returnValue = ""; return ""; }
+/* テスト中に画面から離れた回数を数える */
+function onBlur(){ if(T && T.running && document.hidden) T.blur++; }
+
+function countdown(done){
+  show(null);
+  var c = $("screen-count");
+  c.classList.add("active");
+  var n = 3;
+  $("countLabel").textContent = (T.mode === "real") ? "Tes Resmi · 10 menit" : "Latihan · 1 menit";
+  $("countNum").textContent = n;
+  var iv = setInterval(function(){
+    n--;
+    if(n <= 0){
+      clearInterval(iv);
+      $("countNum").textContent = "MULAI";
+      setTimeout(function(){ c.classList.remove("active"); done(); }, 420);
+    }else{
+      $("countNum").textContent = n;
+    }
+  }, 750);
+}
+
+function nextQuestion(){
+  var q = makeQuestion(T.prev, T.prev2);
+  carryStat.total++;
+  if(q.carry) carryStat.carry++;
+  T.prev2 = T.prev;
+  T.prev  = q;
+  T.cur   = q;
+  $("tQ").innerHTML = "<span>" + q.a + "</span><span>" + q.b + "</span>";
+  T.qShownAt = performance.now();
+}
+
+function answer(d){
+  if(!T || !T.running) return;
+  var now = performance.now();
+  var rt = now - T.qShownAt;
+  var elapsed = now - T.t0;
+  if(elapsed > T.dur) return;
+
+  var mi = Math.min(T.minutes - 1, Math.floor(elapsed / MINUTE));
+  var ok = (d === T.cur.ans);
+
+  T.log.push({
+    i: T.log.length + 1, a: T.cur.a, b: T.cur.b, sum: T.cur.sum,
+    ans: T.cur.ans, given: d, ok: ok, carry: T.cur.carry,
+    rt: Math.round(rt), min: mi + 1
+  });
+  T.perMin[mi]++;
+  if(ok) T.perMinCorrect[mi]++;
+
+  var echo = $("tEcho");
+  echo.textContent = d;
+  echo.classList.add("on");
+  setTimeout(function(){ echo.classList.remove("on"); }, 90);
+  $("tCount").textContent = T.log.length + " soal";
+
+  nextQuestion();
+}
+
+function tick(){
+  if(!T || !T.running) return;
+  var elapsed = performance.now() - T.t0;
+  var left = T.dur - elapsed;
+
+  $("tTime").textContent = fmtClock(left);
+  $("tTime").classList.toggle("low", left <= 30000);
+  $("tBarAll").style.width = Math.min(100, (elapsed / T.dur) * 100) + "%";
+  $("tBarMin").style.width = ((elapsed % MINUTE) / MINUTE * 100) + "%";
+
+  var mi = Math.min(T.minutes - 1, Math.floor(elapsed / MINUTE));
+  if(mi !== T.curMin){
+    T.curMin = mi;
+    $("tSet").textContent = (T.minutes === 1) ? "Latihan" : "Menit " + (mi + 1) + " / " + T.minutes;
+  }
+
+  if(left <= 0){ finish(false); return; }
+  T.raf = requestAnimationFrame(tick);
+}
+
+$("tPad").addEventListener("click", function(e){
+  var k = e.target.closest("[data-k]");
+  if(k) answer(parseInt(k.getAttribute("data-k"), 10));
+});
+document.addEventListener("keydown", function(e){
+  if(!T || !T.running) return;
+  if(e.key >= "0" && e.key <= "9"){ e.preventDefault(); answer(parseInt(e.key, 10)); }
+});
+$("tAbort").addEventListener("click", function(){
+  if(confirm("Tes akan dihentikan.\n\nHasil sampai titik ini tetap dicatat dan dikirim ke pengajar.\nLanjutkan?")) finish(true);
+});
+
+function finish(aborted){
+  if(!T) return;
+  T.running = false;
+  cancelAnimationFrame(T.raf);
+  window.removeEventListener("beforeunload", guard);
+  document.removeEventListener("visibilitychange", onBlur);
+  $("screen-test").classList.remove("active");
+
+  // 練習の中断は何も残さない
+  if(aborted && T.mode !== "real"){ T = null; renderHome(); show("home"); return; }
+
+  T.elapsed = performance.now() - T.t0;
+  var rec = buildRecord(T, !!aborted);
+  if(rec.mode === "real"){
+    var hist = load(K_HIST, []);
+    hist.push(rec);
+    save(K_HIST, hist);
+    renderResult(rec, true);
+    sendRecord(rec);
+  }else{
+    renderResult(rec, false);
+  }
+  T = null;
+  show("result");
+}
+
+function buildRecord(t, aborted){
+  var total = t.log.length;
+  var correct = 0, rtSum = 0;
+  var cA = 0, cAok = 0, cN = 0, cNok = 0;
+  t.log.forEach(function(l){
+    if(l.ok) correct++;
+    rtSum += l.rt;
+    if(l.carry){ cA++; if(l.ok) cAok++; } else { cN++; if(l.ok) cNok++; }
+  });
+  var s = getSettings();
+  var histLen = load(K_HIST, []).filter(function(h){ return h.mode === "real" && !h.aborted; }).length;
+
+  return {
+    id: uid(),
+    mode: t.mode,
+    cls: s.cls, name: s.name,
+    at: new Date(t.startedAt).toISOString(),
+    atLocal: fmtDate(new Date(t.startedAt)),
+    aborted: !!aborted,
+    elapsedMin: Math.round(Math.min(t.elapsed || t.dur, t.dur) / MINUTE * 10) / 10,
+    attempt: (t.mode === "real" && !aborted) ? histLen + 1 : 0,
+    minutes: t.minutes,
+    total: total,
+    correct: correct,
+    acc: total ? Math.round(correct / total * 1000) / 10 : 0,
+    avgRt: total ? Math.round(rtSum / total) : 0,
+    perMin: t.perMin.slice(),
+    perMinCorrect: t.perMinCorrect.slice(),
+    carryAcc: cA ? Math.round(cAok / cA * 1000) / 10 : null,
+    noCarryAcc: cN ? Math.round(cNok / cN * 1000) / 10 : null,
+    blur: t.blur,
+    misses: t.log.filter(function(l){ return !l.ok; }).map(function(l){
+      return { i:l.i, a:l.a, b:l.b, sum:l.sum, ans:l.ans, given:l.given, min:l.min, rt:l.rt };
+    })
+  };
+}
+
+/* 実際に取り組んだ分数（中断時は途中まで） */
+function usedMinutes(r){
+  if(!r.aborted) return r.perMin.length;
+  return Math.min(r.perMin.length, Math.max(1, Math.ceil(r.elapsedMin || 1)));
+}
+
+/* ================= Grafik ================= */
+function lineChart(values, labels, opt){
+  opt = opt || {};
+  var W = 320, H = 170, L = 30, R = 8, Tp = 12, B = 26;
+  var n = values.length;
+  if(!n) return "<div class='empty'>Belum ada data</div>";
+  var max = Math.max.apply(null, values);
+  var top = Math.max(5, Math.ceil((max * 1.15) / 5) * 5);
+  var iw = W - L - R, ih = H - Tp - B;
+  var x = function(i){ return n === 1 ? L + iw/2 : L + (i / (n - 1)) * iw; };
+  var y = function(v){ return Tp + ih - (v / top) * ih; };
+  var col = opt.color || "#2563eb";
+
+  var g = "";
+  for(var t = 0; t <= 4; t++){
+    var v = top * t / 4, yy = y(v);
+    g += "<line x1='"+L+"' y1='"+yy.toFixed(1)+"' x2='"+(W-R)+"' y2='"+yy.toFixed(1)+"' stroke='#e2e8f0' stroke-width='1'/>";
+    g += "<text x='"+(L-6)+"' y='"+(yy+3.5).toFixed(1)+"' font-size='9' fill='#94a3b8' text-anchor='end'>"+Math.round(v)+"</text>";
+  }
+  var pts = values.map(function(v,i){ return x(i).toFixed(1)+","+y(v).toFixed(1); }).join(" ");
+  g += "<polygon points='"+L+","+(Tp+ih)+" "+pts+" "+x(n-1).toFixed(1)+","+(Tp+ih)+"' fill='"+col+"' opacity='.09'/>";
+  g += "<polyline points='"+pts+"' fill='none' stroke='"+col+"' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/>";
+  values.forEach(function(v,i){
+    g += "<circle cx='"+x(i).toFixed(1)+"' cy='"+y(v).toFixed(1)+"' r='3.4' fill='#fff' stroke='"+col+"' stroke-width='2'/>";
+    g += "<text x='"+x(i).toFixed(1)+"' y='"+(y(v)-8).toFixed(1)+"' font-size='9' font-weight='700' fill='#334155' text-anchor='middle'>"+v+"</text>";
+    g += "<text x='"+x(i).toFixed(1)+"' y='"+(H-8)+"' font-size='9' fill='#94a3b8' text-anchor='middle'>"+esc(labels[i])+"</text>";
+  });
+  return "<svg class='chart' viewBox='0 0 "+W+" "+H+"' preserveAspectRatio='xMidYMid meet' role='img'>"+g+"</svg>";
+}
+
+/* ================= Tampilan hasil ================= */
+function renderResult(r, isReal){
+  $("rTitle").textContent = isReal ? (r.aborted ? "Tes Dihentikan" : "Hasil Tes Resmi") : "Hasil Latihan";
+  $("rWhen").textContent  = r.atLocal + (isReal
+      ? (r.aborted ? " · dihentikan pada menit " + dec(r.elapsedMin) : " · percobaan ke-" + r.attempt)
+      : " · tidak disimpan");
+
+  $("rTotal").textContent   = r.total;
+  $("rCorrect").textContent = r.correct;
+  $("rAcc").innerHTML       = dec(r.acc) + "<small>%</small>";
+  $("rRt").innerHTML        = dec(r.avgRt/1000, 2) + "<small>dtk</small>";
+  $("rMiss").textContent    = r.total - r.correct;
+
+  $("rRealOnly").style.display  = isReal ? "" : "none";
+  $("rTrendWrap").style.display = isReal ? "" : "none";
+  $("rSendBox").innerHTML = "";
+
+  if(isReal){
+    var used = usedMinutes(r);
+    var pm = r.perMin.slice(0, used);
+    $("rCurve").innerHTML = lineChart(pm, pm.map(function(_, i){ return (i+1)+""; }));
+
+    $("rKeepBlock").style.display = r.aborted ? "none" : "";
+    if(r.aborted){
+      $("rCurveComment").innerHTML = "<div class='notice warn'>Tes dihentikan pada menit " + dec(r.elapsedMin) +
+        " dari 10. Hasil tetap dikirim ke pengajar, tetapi tidak bisa dibandingkan dengan tes 10 menit penuh.</div>";
+    }else{
+      var h = r.perMin.length / 2;
+      var avg = function(arr){ return arr.reduce(function(a,b){return a+b;},0) / arr.length; };
+      var fa = avg(r.perMin.slice(0, h)), sa = avg(r.perMin.slice(h));
+      $("rFirst").textContent  = dec(fa) + " soal/menit";
+      $("rSecond").textContent = dec(sa) + " soal/menit";
+      var keep = fa ? Math.round(sa / fa * 100) : 0;
+      $("rKeep").textContent = keep + " %";
+
+      var cm, cls;
+      if(keep >= 100){ cm = "Paruh akhir justru lebih cepat. Konsentrasi Anda terjaga."; cls = "good"; }
+      else if(keep >= 90){ cm = "Kecepatan hampir terjaga sampai akhir. Kurva kerja yang bagus."; cls = "good"; }
+      else if(keep >= 80){ cm = "Kecepatan sedikit menurun di paruh akhir. Di sinilah ruang untuk berkembang."; cls = "info"; }
+      else { cm = "Penurunan di paruh akhir cukup besar. Dengan latihan berulang pasti membaik."; cls = "warn"; }
+      $("rCurveComment").innerHTML = "<div class='notice "+cls+"'>"+cm+"</div>";
+    }
+
+    $("rCarry").textContent   = (r.carryAcc   === null ? "-" : dec(r.carryAcc) + " %");
+    $("rNoCarry").textContent = (r.noCarryAcc === null ? "-" : dec(r.noCarryAcc) + " %");
+    var mx = Math.max.apply(null, pm), mn = Math.min.apply(null, pm);
+    $("rBestMin").textContent  = "menit ke-" + (pm.indexOf(mx)+1) + " (" + mx + " soal)";
+    $("rWorstMin").textContent = "menit ke-" + (pm.indexOf(mn)+1) + " (" + mn + " soal)";
+    $("rBlur").textContent     = (r.blur === undefined ? 0 : r.blur) + " kali";
+  }
+
+  var mb = $("rMissBox");
+  $("rMissCount").textContent = " · " + r.misses.length + " soal";
+  if(!r.misses.length){
+    mb.innerHTML = "<div class='empty'>Tidak ada kesalahan.</div>";
+  }else{
+    var rows = r.misses.map(function(m){
+      return "<tr class='miss'><td>mnt " + m.min + "</td><td><span class='pair'>" + m.a + " " + m.b + "</span> → " + m.sum +
+             "</td><td><span class='bad'>" + m.given + "</span></td><td><span class='good'>" + m.ans + "</span></td></tr>";
+    }).join("");
+    mb.innerHTML = "<table><thead><tr><th>Menit</th><th>Soal</th><th>Jawaban</th><th>Benar</th></tr></thead><tbody>" + rows + "</tbody></table>";
+  }
+
+  if(isReal) renderTrend($("rTrend"));
+}
+
+function renderTrend(box){
+  var hist = load(K_HIST, []).filter(function(h){ return h.mode === "real" && !h.aborted; });
+  if(hist.length < 2){
+    box.innerHTML = "<div class='empty'>Grafik perkembangan muncul mulai percobaan ke-2.</div>";
+    return;
+  }
+  var last = hist.slice(-8);
+  var best = Math.max.apply(null, hist.map(function(h){ return h.total; }));
+  var diff = hist[hist.length-1].total - hist[0].total;
+  box.innerHTML =
+    lineChart(last.map(function(h){ return h.total; }),
+              last.map(function(h){ return "#" + h.attempt; }),
+              { color:"#0d9488" }) +
+    "<div style='margin-top:8px'>" +
+    "<div class='kv'><span>Rekor tertinggi</span><b>" + best + " soal</b></div>" +
+    "<div class='kv'><span>Peningkatan dari percobaan pertama</span><b>" + (diff>=0?"+":"") + diff + " soal</b></div>" +
+    "<div class='kv'><span>Jumlah percobaan</span><b>" + hist.length + " kali</b></div>" +
+    "</div>";
+}
+
+/* ================= Pengiriman ================= */
+function payloadOf(r){
+  return {
+    id: r.id,
+    クラス: r.cls,
+    名前: r.name,
+    実施日時: r.atLocal,
+    実施日時ISO: r.at,
+    モード: "本番",
+    状態: r.aborted ? "中断" : "完了",
+    経過時間分: (r.elapsedMin === undefined ? "" : r.elapsedMin),
+    総解答数: r.total,
+    正答数: r.correct,
+    正答率: r.acc,
+    平均反応時間ms: r.avgRt,
+    実施回数: (r.aborted ? "" : r.attempt),
+    くり上がりあり正答率: r.carryAcc,
+    くり上がりなし正答率: r.noCarryAcc,
+    離脱回数: (r.blur === undefined ? 0 : r.blur),
+    分ごと解答数: r.perMin.slice(0, usedMinutes(r)),
+    分ごと正答数: r.perMinCorrect.slice(0, usedMinutes(r))
+  };
+}
+
+function post(url, payload){
+  var body = JSON.stringify(payload);
+  // Content-Type text/plain agar tidak memicu preflight CORS
+  return fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: body,
+    redirect: "follow"
+  }).then(function(res){
+    if(!res.ok) return { ok:false, msg: "HTTP " + res.status };
+    return res.text().then(function(txt){
+      try{
+        var j = JSON.parse(txt);
+        return j.ok ? { ok:true } : { ok:false, msg: j.error || "kesalahan di sisi server" };
+      }catch(e){ return { ok:true }; }
+    });
+  }).catch(function(err){
+    // cadangan bila respons tidak terbaca karena CORS. Duplikat ditangkal oleh id di sisi server
+    return fetch(url, {
+      method: "POST", mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: body
+    }).then(function(){ return { ok:true, unverified:true }; })
+      .catch(function(){ return { ok:false, msg: (err && err.message) || "gangguan koneksi" }; });
+  });
+}
+
+function queuePush(payload){
+  var q = load(K_QUEUE, []);
+  if(!q.some(function(p){ return p.id === payload.id; })) q.push(payload);
+  save(K_QUEUE, q);
+}
+function queueRemove(id){
+  save(K_QUEUE, load(K_QUEUE, []).filter(function(p){ return p.id !== id; }));
+}
+
+function sendRecord(r){
+  var s = getSettings();
+  var p = payloadOf(r);
+  var box = $("rSendBox");
+  if(!s.url){
+    queuePush(p);
+    box.innerHTML = "<div class='notice warn'><b>URL tujuan kirim belum diatur.</b><br>Hasil sudah disimpan di perangkat ini. Setelah pengajar mengisi URL di Pengaturan, kirim lewat tombol “Kirim yang belum terkirim”.</div>";
+    return;
+  }
+  box.innerHTML = "<div class='notice info'>Mengirim hasil ke pengajar…</div>";
+  post(s.url, p).then(function(res){
+    if(res.ok){
+      queueRemove(p.id);
+      box.innerHTML = "<div class='notice good'><b>Berhasil terkirim.</b>"
+        + (res.unverified ? "<br><span style='font-size:12px'>(Respons tidak dapat dipastikan, jadi ada kemungkinan kecil belum sampai.)</span>" : "") + "</div>";
+    }else{
+      queuePush(p);
+      box.innerHTML = "<div class='notice err'><b>Gagal mengirim.</b> (" + esc(res.msg) +
+        ")<br>Hasil tetap tersimpan di perangkat ini. Di tempat dengan sinyal baik, tekan “Kirim yang belum terkirim” di Beranda.</div>";
+    }
+  });
+}
+
+function flushQueue(btn){
+  var s = getSettings();
+  var q = load(K_QUEUE, []);
+  if(!s.url || !q.length){ renderHome(); return; }
+  if(btn){ btn.textContent = "Mengirim…"; btn.disabled = true; }
+  var i = 0, okc = 0, ngc = 0;
+  (function step(){
+    if(i >= q.length){
+      renderHome();
+      $("homeNotice").innerHTML = ngc
+        ? "<div class='notice err'>" + okc + " hasil terkirim, " + ngc + " gagal. Silakan coba lagi nanti.</div>"
+        : "<div class='notice good'>" + okc + " hasil yang tertunda berhasil dikirim.</div>";
+      return;
+    }
+    post(s.url, q[i]).then(function(res){
+      if(res.ok){ queueRemove(q[i].id); okc++; } else { ngc++; }
+      i++; step();
+    });
+  })();
+}
+
+$("btnTestSend").addEventListener("click", function(){
+  var url = $("inUrl").value.trim();
+  var msg = $("testSendMsg");
+  if(!url){ msg.innerHTML = "<div class='notice warn'>Isi URL terlebih dahulu.</div>"; return; }
+  msg.innerHTML = "<div class='notice info'>Mengirim…</div>";
+  post(url, {
+    id: uid(), クラス:"接続テスト", 名前:"接続テスト", 実施日時: fmtDate(new Date()),
+    実施日時ISO: new Date().toISOString(), モード:"接続テスト", 状態:"", 経過時間分:"",
+    総解答数:0, 正答数:0, 正答率:0, 平均反応時間ms:0, 実施回数:0,
+    くり上がりあり正答率:null, くり上がりなし正答率:null, 離脱回数:0,
+    分ごと解答数:[], 分ごと正答数:[]
+  }).then(function(res){
+    msg.innerHTML = res.ok
+      ? "<div class='notice good'>Terkirim. Periksa apakah muncul baris baru “接続テスト” di spreadsheet."
+        + (res.unverified ? "<br><span style='font-size:12px'>(Respons tidak terbaca — wajib dicek di spreadsheet.)</span>" : "") + "</div>"
+      : "<div class='notice err'>Gagal mengirim (" + esc(res.msg) + ").<br>Periksa URL dan pastikan pengaturan deploy “Siapa saja yang memiliki akses: Semua orang”.</div>";
+  });
+});
+
+/* ================= Beranda ================= */
+function renderHome(){
+  var s = getSettings();
+  var ready = !!(s.cls && s.name);
+  $("whoName").innerHTML = ready ? "<b>" + esc(s.cls) + " · " + esc(s.name) + "</b>" : "<b>Belum diatur</b>";
+  $("whoSub").textContent = s.url ? "Tujuan kirim: sudah diatur" : "Tujuan kirim: belum diatur (hasil disimpan di perangkat)";
+  $("btnReal").disabled = !ready;
+
+  var q = load(K_QUEUE, []);
+  var html = "";
+  if(setupMsg){
+    html += "<div class='notice good'>" + setupMsg + "</div>";
+    setupMsg = null;
+  }
+  if(!ready){
+    var need = (!s.cls && !s.name) ? "kelas dan nama Anda" : (!s.name ? "nama Anda" : "kelas Anda");
+    html += "<div class='notice warn'>Untuk mengikuti Tes Resmi, daftarkan " + need + " di <b>Pengaturan</b>.</div>";
+  }
+  if(q.length){
+    html += "<div class='notice err'><b>Ada " + q.length + " hasil yang belum terkirim.</b>"
+         + (s.url ? "<div style='height:8px'></div><button class='btn small' id='btnFlush' style='background:#dc2626'>Kirim yang belum terkirim</button>"
+                  : "<br>Minta pengajar mengatur URL tujuan kirim.") + "</div>";
+  }
+  $("homeNotice").innerHTML = html;
+  if($("btnFlush")) $("btnFlush").addEventListener("click", function(){ flushQueue(this); });
+
+  renderHistory();
+}
+
+function renderHistory(){
+  var all  = load(K_HIST, []).filter(function(h){ return h.mode === "real"; });
+  var done = all.filter(function(h){ return !h.aborted; });
+  var box = $("histBox");
+  $("histCount").textContent = done.length ? " · " + done.length + " kali" : "";
+  if(!all.length){
+    box.innerHTML = "<div class='empty'>Belum ada hasil.<br>Coba “Latihan” dulu untuk membiasakan diri.</div>";
+    return;
+  }
+  // rekor dan grafik hanya dari tes yang selesai penuh
+  var best = done.length ? Math.max.apply(null, done.map(function(h){ return h.total; })) : -1;
+  var rows = all.slice().reverse().slice(0, 12).map(function(h){
+    var label = h.aborted
+      ? "<span class='badge ng'>batal</span>"
+      : "ke-" + h.attempt;
+    return "<tr><td>" + label + "<br><span style='font-size:11px;color:var(--sub)'>" + esc(h.atLocal.slice(5)) + "</span></td>" +
+           "<td>" + h.total + (!h.aborted && h.total === best ? " <span class='badge ok'>rekor</span>" : "") + "</td>" +
+           "<td>" + dec(h.acc) + "%</td>" +
+           "<td>" + dec(h.avgRt/1000, 2) + "</td></tr>";
+  }).join("");
+  var trend = "";
+  if(done.length >= 2){
+    var last = done.slice(-8);
+    trend = lineChart(last.map(function(h){ return h.total; }),
+                      last.map(function(h){ return "#" + h.attempt; }),
+                      { color:"#0d9488" }) + "<div style='height:10px'></div>";
+  }
+  box.innerHTML = trend +
+    "<table><thead><tr><th>Ke-</th><th>Dijawab</th><th>Akurasi</th><th>Rata2 dtk</th></tr></thead><tbody>" + rows + "</tbody></table>";
+}
+
+/* ================= Ekspor / hapus ================= */
+$("btnExport").addEventListener("click", function(){
+  var hist = load(K_HIST, []).filter(function(h){ return h.mode === "real"; });
+  if(!hist.length){ alert("Tidak ada hasil untuk diekspor."); return; }
+  var head = ["クラス","名前","実施日時","状態","経過時間分","実施回数","総解答数","正答数","正答率","平均反応時間ms","くり上がりあり正答率","くり上がりなし正答率","離脱回数"];
+  for(var i=1;i<=10;i++) head.push(i + "分目");
+  var lines = [head.join(",")];
+  hist.forEach(function(h){
+    var row = [h.cls, h.name, h.atLocal, (h.aborted ? "中断" : "完了"),
+               (h.elapsedMin === undefined ? "" : h.elapsedMin),
+               (h.aborted ? "" : h.attempt), h.total, h.correct, h.acc, h.avgRt,
+               (h.carryAcc===null?"":h.carryAcc), (h.noCarryAcc===null?"":h.noCarryAcc),
+               (h.blur===undefined?"":h.blur)];
+    for(var i=0;i<10;i++) row.push(h.perMin[i] === undefined ? "" : h.perMin[i]);
+    lines.push(row.map(function(v){ return '"' + String(v).replace(/"/g,'""') + '"'; }).join(","));
+  });
+  var blob = new Blob(["﻿" + lines.join("\r\n")], { type:"text/csv;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "hasil-tes_" + new Date().toISOString().slice(0,10) + ".csv";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+});
+
+$("btnClear").addEventListener("click", function(){
+  if(!confirm("Semua hasil yang tersimpan di perangkat ini akan dihapus dan tidak bisa dikembalikan. Lanjutkan?")) return;
+  if(!confirm("Benar-benar ingin menghapus?")) return;
+  localStorage.removeItem(K_HIST);
+  localStorage.removeItem(K_QUEUE);
+  renderHome();
+  show("home");
+});
+
+/* ================= Mulai ================= */
+$("btnPractice").addEventListener("click", function(){ startTest("practice"); });
+$("btnReal").addEventListener("click", function(){
+  var s = getSettings();
+  if(!s.cls || !s.name){ fillSettings(); show("settings"); return; }
+  if(!confirm("Tes Resmi akan dimulai (10 menit).\nJika dihentikan di tengah jalan, hasilnya tetap tercatat sebagai tes yang dihentikan.\nCari tempat yang tenang dan matikan notifikasi.\n\nMulai sekarang?")) return;
+  startTest("real");
+});
+
+document.addEventListener("gesturestart", function(e){ e.preventDefault(); });
+
+applySetupLink();
+renderHome();
+</script>
+</body>
+</html>
