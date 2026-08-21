@@ -428,7 +428,7 @@ $("inName").addEventListener("input", function(){
   if(v !== this.value){ this.value = v; try{ this.setSelectionRange(p, p); }catch(e){} }
 });
 $("btnSaveSettings").addEventListener("click", function(){
-  var url = $("inUrl").value.trim();
+  var url = cleanUrl($("inUrl").value);
   if(url && !isGasUrl(url)){
     if(!confirm("Format URL sepertinya berbeda dari URL publik Google Apps Script (berakhiran .../exec).\nTetap simpan?")) return;
   }
@@ -456,8 +456,15 @@ var setupErr = null;
    テスト用       : ……/dev
    形はGoogle側の都合でよく変わるので、script.google.com のURLなら受け付ける。
    間違っていた場合は送信時にエラーが出るので、そこで気づける。 */
+/* 【 】< > 「 」" ' や空白が前後に付いたまま貼られることがあるので取り除く */
+function cleanUrl(u){
+  return String(u == null ? "" : u)
+    .replace(/^[\s\u3010\u300c<("'\u201c\u2018]+/, "")
+    .replace(/[\s\u3011\u300d>)"'\u201d\u2019]+$/, "");
+}
+
 function isGasUrl(u){
-  return /^https:\/\/script\.google\.com\/.+/.test(String(u || "").trim());
+  return /^https:\/\/script\.google\.com\/.+/.test(cleanUrl(u));
 }
 
 function applySetupLink(){
@@ -478,7 +485,7 @@ function applySetupLink(){
 
     if(params.gas){
       if(isGasUrl(params.gas)){
-        s.url = String(params.gas).trim();
+        s.url = cleanUrl(params.gas);
         got.push("tujuan kirim");
       }else{
         bad = String(params.gas);
