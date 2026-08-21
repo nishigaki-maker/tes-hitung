@@ -450,12 +450,14 @@ $("btnSaveSettings").addEventListener("click", function(){
 var setupMsg = null;
 var setupErr = null;
 
-/* Apps Script の公開URLかどうか。
+/* Apps Script のURLかどうか。
    個人アカウント : https://script.google.com/macros/s/……/exec
    Workspace      : https://script.google.com/a/macros/<ドメイン>/s/……/exec
-   どちらも受け付ける。 */
+   テスト用       : ……/dev
+   形はGoogle側の都合でよく変わるので、script.google.com のURLなら受け付ける。
+   間違っていた場合は送信時にエラーが出るので、そこで気づける。 */
 function isGasUrl(u){
-  return /^https:\/\/script\.google\.com\/.+\/exec\/?$/.test(String(u || "").trim());
+  return /^https:\/\/script\.google\.com\/.+/.test(String(u || "").trim());
 }
 
 function applySetupLink(){
@@ -472,14 +474,14 @@ function applySetupLink(){
     });
 
     var s = load(K_SET, {});
-    var got = [], bad = false;
+    var got = [], bad = null;
 
     if(params.gas){
       if(isGasUrl(params.gas)){
         s.url = String(params.gas).trim();
         got.push("tujuan kirim");
       }else{
-        bad = true;
+        bad = String(params.gas);
       }
     }
     if(params.kelas){
@@ -493,7 +495,9 @@ function applySetupLink(){
     }
     if(bad){
       setupErr = "URL tujuan kirim pada link tidak dikenali, jadi tidak dipakai. "
-               + "Hubungi pengajar Anda.";
+               + "Hubungi pengajar Anda."
+               + "<div style='margin-top:6px;font-size:11px;opacity:.75;word-break:break-all'>"
+               + "diterima: " + esc(bad.slice(0, 120)) + "</div>";
     }
   }
   // アドレス欄から設定を消す
