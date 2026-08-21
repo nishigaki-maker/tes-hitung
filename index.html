@@ -429,7 +429,7 @@ $("inName").addEventListener("input", function(){
 });
 $("btnSaveSettings").addEventListener("click", function(){
   var url = $("inUrl").value.trim();
-  if(url && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(url)){
+  if(url && !isGasUrl(url)){
     if(!confirm("Format URL sepertinya berbeda dari URL publik Google Apps Script (berakhiran .../exec).\nTetap simpan?")) return;
   }
   var num  = $("inClass").value.replace(/[^0-9]/g, "");
@@ -448,6 +448,15 @@ $("btnSaveSettings").addEventListener("click", function(){
    アドレス欄からは消す。ホーム画面に追加しても設定が残らないようにするため。
    ========================================================= */
 var setupMsg = null;
+var setupErr = null;
+
+/* Apps Script の公開URLかどうか。
+   個人アカウント : https://script.google.com/macros/s/……/exec
+   Workspace      : https://script.google.com/a/macros/<ドメイン>/s/……/exec
+   どちらも受け付ける。 */
+function isGasUrl(u){
+  return /^https:\/\/script\.google\.com\/.+\/exec\/?$/.test(String(u || "").trim());
+}
 
 function applySetupLink(){
   var q = location.search;
@@ -463,11 +472,15 @@ function applySetupLink(){
     });
 
     var s = load(K_SET, {});
-    var got = [];
+    var got = [], bad = false;
 
-    if(params.gas && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(params.gas)){
-      s.url = params.gas;
-      got.push("tujuan kirim");
+    if(params.gas){
+      if(isGasUrl(params.gas)){
+        s.url = String(params.gas).trim();
+        got.push("tujuan kirim");
+      }else{
+        bad = true;
+      }
     }
     if(params.kelas){
       var n = String(params.kelas).replace(/[^0-9]/g, "").slice(0, 3);
@@ -477,6 +490,10 @@ function applySetupLink(){
     if(got.length){
       save(K_SET, s);
       setupMsg = "Pengaturan dari pengajar sudah diterapkan (" + got.join(", ") + ").";
+    }
+    if(bad){
+      setupErr = "URL tujuan kirim pada link tidak dikenali, jadi tidak dipakai. "
+               + "Hubungi pengajar Anda.";
     }
   }
   // アドレス欄から設定を消す
@@ -960,6 +977,10 @@ function renderHome(){
   if(setupMsg){
     html += "<div class='notice good'>" + setupMsg + "</div>";
     setupMsg = null;
+  }
+  if(setupErr){
+    html += "<div class='notice err'>" + setupErr + "</div>";
+    setupErr = null;
   }
   if(!ready){
     var need = (!s.cls && !s.name) ? "kelas dan nama Anda" : (!s.name ? "nama Anda" : "kelas Anda");
