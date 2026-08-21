@@ -203,7 +203,7 @@ svg.chart{width:100%;height:auto;display:block;}
 
 <!-- ============ PENGATURAN ============ -->
 <div id="screen-settings" class="screen"><div class="wrap">
-  <h1>Pengaturan</h1>
+  <h1 id="setTitle">Pengaturan</h1>
   <p class="tagline">Nama dipakai pada hasil Tes Resmi</p>
 
   <div class="card">
@@ -222,25 +222,28 @@ svg.chart{width:100%;height:auto;display:block;}
     </div>
   </div>
 
-  <h2>Untuk Pengajar</h2>
-  <div class="card">
-    <div class="field">
-      <label for="inUrl">URL tujuan kirim (Google Apps Script)</label>
-      <input id="inUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec">
-      <div class="hint">Boleh dikosongkan. Hasil tetap tersimpan di perangkat, dan bisa dikirim nanti lewat tombol “Kirim yang belum terkirim”.</div>
-    </div>
-    <button class="btn ghost small" id="btnTestSend">Tes koneksi (kirim 1 baris percobaan)</button>
-    <div id="testSendMsg" style="margin-top:10px"></div>
-  </div>
-
   <button class="btn" id="btnSaveSettings">Simpan</button>
   <button class="btn ghost" data-go="home">Kembali</button>
 
-  <h2 style="margin-top:28px">Data</h2>
-  <div class="card">
-    <button class="btn ghost small" id="btnExport">Ekspor hasil ke CSV</button>
-    <div style="height:8px"></div>
-    <button class="btn danger small" id="btnClear">Hapus semua hasil di perangkat ini</button>
+  <!-- 先生用。受講者には隠す（見出しを5回タップすると出る） -->
+  <div id="teacherArea" style="display:none">
+    <h2 style="margin-top:28px">Untuk Pengajar</h2>
+    <div class="card">
+      <div class="field">
+        <label for="inUrl">URL tujuan kirim (Google Apps Script)</label>
+        <input id="inUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec">
+        <div class="hint">Boleh dikosongkan. Hasil tetap tersimpan di perangkat, dan bisa dikirim nanti lewat tombol “Kirim yang belum terkirim”.</div>
+      </div>
+      <button class="btn ghost small" id="btnTestSend">Tes koneksi (kirim 1 baris percobaan)</button>
+      <div id="testSendMsg" style="margin-top:10px"></div>
+    </div>
+
+    <h2>Data</h2>
+    <div class="card">
+      <button class="btn ghost small" id="btnExport">Ekspor hasil ke CSV</button>
+      <div style="height:8px"></div>
+      <button class="btn danger small" id="btnClear">Hapus semua hasil di perangkat ini</button>
+    </div>
   </div>
 </div></div>
 
@@ -395,7 +398,7 @@ document.addEventListener("click", function(e){
   var b = e.target.closest("[data-go]");
   if(!b) return;
   var to = b.getAttribute("data-go");
-  if(to === "home") renderHome();
+  if(to === "home"){ renderHome(); teacherUnlocked = false; }
   if(to === "settings") fillSettings();
   show(to);
 });
@@ -409,13 +412,36 @@ function getSettings(){
 function classDigits(cls){
   return String(cls || "").replace(/^EDU/i, "").replace(/[^0-9]/g, "").slice(0, 3);
 }
+/* 先生用の欄は、送信先がまだ設定されていないときだけ最初から見える。
+   設定済みなら隠して、受講者が誤って消せないようにする。
+   先生は見出し「Pengaturan」を5回タップすれば開ける。 */
+var teacherUnlocked = false;
+
 function fillSettings(){
   var s = getSettings();
   $("inClass").value = classDigits(s.cls);
   $("inName").value  = s.name;
   $("inUrl").value   = s.url;
   $("testSendMsg").innerHTML = "";
+  $("teacherArea").style.display = (teacherUnlocked || !s.url) ? "" : "none";
 }
+
+/* 見出しを5回タップで先生用の欄を開く */
+(function(){
+  var taps = 0, timer = null;
+  $("setTitle").addEventListener("click", function(){
+    if(teacherUnlocked) return;
+    taps++;
+    clearTimeout(timer);
+    timer = setTimeout(function(){ taps = 0; }, 1500);
+    if(taps >= 5){
+      taps = 0;
+      teacherUnlocked = true;
+      $("teacherArea").style.display = "";
+      $("teacherArea").scrollIntoView({ behavior:"smooth", block:"start" });
+    }
+  });
+})();
 
 /* 入力できる文字を絞る。クラスは数字だけ、名前はアルファベットと空白だけ */
 $("inClass").addEventListener("input", function(){
