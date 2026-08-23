@@ -350,6 +350,14 @@ var K_SET   = "kraepelin_settings_v1";
 var K_HIST  = "kraepelin_history_v1";
 var K_QUEUE = "kraepelin_queue_v1";
 
+/* ===== 本番テストの受付締切 =====================================
+   この日の 24時（＝翌日の0時）で受付を終了します。
+   例) "2026-08-31" と書くと、8月31日の23時59分まで受けられます。
+   締切を設けない場合は "" のままにしてください。
+   ここを書き換えたら GitHub に index.html を上げ直します。      */
+var DEADLINE_DATE = "2026-08-23";
+/* ============================================================== */
+
 var DUR_REAL     = 10 * 60 * 1000;   // Tes Resmi 10 menit
 var DUR_PRACTICE = 1 * 60 * 1000;    // Latihan 1 menit
 var MINUTE       = 60 * 1000;
@@ -384,6 +392,27 @@ function load(key, fallback){
 function save(key, val){
   try{ localStorage.setItem(key, JSON.stringify(val)); return true; }
   catch(e){ return false; }
+}
+
+/* ---------- 締切 ---------- */
+var BULAN = ["Januari","Februari","Maret","April","Mei","Juni",
+             "Juli","Agustus","September","Oktober","November","Desember"];
+
+/** 締切の瞬間（その日の24時）をミリ秒で返す。未設定なら null。 */
+function deadlineAt(){
+  var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(DEADLINE_DATE).trim());
+  if(!m) return null;
+  return new Date(+m[1], +m[2] - 1, +m[3], 24, 0, 0, 0).getTime();
+}
+function isClosed(){
+  var t = deadlineAt();
+  return t !== null && Date.now() >= t;
+}
+/** 「31 Agustus 2026」の形にする */
+function deadlineText(){
+  var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(DEADLINE_DATE).trim());
+  if(!m) return "";
+  return (+m[3]) + " " + BULAN[+m[2] - 1] + " " + m[1];
 }
 
 /* ================= Navigasi layar ================= */
@@ -1007,10 +1036,18 @@ function renderHome(){
   var ready = !!(s.cls && s.name);
   $("whoName").innerHTML = ready ? "<b>" + esc(s.cls) + " · " + esc(s.name) + "</b>" : "<b>Belum diatur</b>";
   $("whoSub").textContent = s.url ? "Tujuan kirim: sudah diatur" : "Tujuan kirim: belum diatur (hasil disimpan di perangkat)";
-  $("btnReal").disabled = !ready;
+  var closed = isClosed();
+  $("btnReal").disabled = !ready || closed;
 
   var q = load(K_QUEUE, []);
   var html = "";
+  if(closed){
+    html += "<div class='notice err'><b>Waktu Tes Resmi sudah berakhir.</b><br>"
+          + "Latihan masih bisa dipakai kapan saja.</div>";
+  }else if(deadlineAt() !== null){
+    html += "<div class='notice info'>Tes Resmi dapat diikuti sampai <b>"
+          + esc(deadlineText()) + " pukul 24.00</b>.</div>";
+  }
   if(setupMsg){
     html += "<div class='notice good'>" + setupMsg + "</div>";
     setupMsg = null;
@@ -1019,7 +1056,7 @@ function renderHome(){
     html += "<div class='notice err'>" + setupErr + "</div>";
     setupErr = null;
   }
-  if(!ready){
+  if(!ready && !closed){
     var need = (!s.cls && !s.name) ? "kelas dan nama Anda" : (!s.name ? "nama Anda" : "kelas Anda");
     html += "<div class='notice warn'>Untuk mengikuti Tes Resmi, daftarkan " + need + " di <b>Pengaturan</b>.</div>";
   }
@@ -1101,6 +1138,11 @@ $("btnClear").addEventListener("click", function(){
 /* ================= Mulai ================= */
 $("btnPractice").addEventListener("click", function(){ startTest("practice"); });
 $("btnReal").addEventListener("click", function(){
+  if(isClosed()){
+    alert("Waktu Tes Resmi sudah berakhir.");
+    renderHome();
+    return;
+  }
   var s = getSettings();
   if(!s.cls || !s.name){ fillSettings(); show("settings"); return; }
   if(!confirm("Tes Resmi akan dimulai (10 menit).\nJika dihentikan di tengah jalan, hasilnya tetap tercatat sebagai tes yang dihentikan.\nCari tempat yang tenang dan matikan notifikasi.\n\nMulai sekarang?")) return;
